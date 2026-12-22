@@ -48,7 +48,7 @@ def split_bill(total: int, people: int) -> tuple[int, int]:
     everyone = total // people
     remainder = total % people
     first_one = everyone + remainder
-    return [first_one, everyone]
+    return first_one, everyone
 
 
 def compound_interest(principal: Decimal, annual_rate: Decimal, months: int) -> Decimal:
@@ -59,7 +59,7 @@ def compound_interest(principal: Decimal, annual_rate: Decimal, months: int) -> 
 
 def parse_date(date: str) -> tuple[int, int, int]:
     split = date.split("-")
-    return f"({int(split[0])}, {int(split[1])}, {int(split[2])})"
+    return int(split[0]), int(split[1]), int(split[2])
 
 
 def clean_merchant(merchant: str) -> str:
