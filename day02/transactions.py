@@ -57,15 +57,19 @@ TRANSACTIONS = [
 ]
 
 
-def total_by_category(txs: list[dict]):
+def total_by_factor(txs: list[dict], factor: str):
     totals = {}
     for t in txs:
-        totals[t["category"]] = totals.get(t["category"], 0) + t["amount"]
+        totals[t[factor]] = totals.get(t[factor], 0) + t["amount"]
     return totals
 
 
+def total_by_category(txs: list[dict]):
+    return total_by_factor(txs, "category")
+
+
 def top_merchants(txs: list[dict], n: int = 5) -> list[tuple[str, int]]:
-    totals = total_by_category(txs)
+    totals = total_by_factor(txs, "merchant")
     return sorted(totals.items(), key=lambda item: item[1], reverse=True)[:n]
 
 
@@ -94,15 +98,15 @@ def parse_date(date: str) -> tuple[int, int]:
 def last_transactions(txs: list[dict], n: int) -> list[dict]:
     if n == 0:
         return []
-    return sorted(txs, key=lambda t: t["date"], reverse=True)[:n]
+    return txs[-n:]
 
 
 def main() -> None:
-    # print(total_by_category(TRANSACTIONS))
-    # print(top_merchants(TRANSACTIONS, 2))
-    # print(filter_by_date(TRANSACTIONS, "2026-12-10", "2026-12-21"))
-    # print(unique_categories(TRANSACTIONS))
-    # print(total_by_month(TRANSACTIONS))
+    print(total_by_category(TRANSACTIONS))
+    print(top_merchants(TRANSACTIONS, 2))
+    print(filter_by_date(TRANSACTIONS, "2026-12-10", "2026-12-21"))
+    print(unique_categories(TRANSACTIONS))
+    print(total_by_month(TRANSACTIONS))
     print(last_transactions(TRANSACTIONS, 2))
 
 
