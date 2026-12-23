@@ -2,7 +2,7 @@ from dataclasses import dataclass, field
 from datetime import date
 from enum import Enum
 
-from day02.transactions import TRANSACTIONS
+from data import TRANSACTIONS
 
 
 class Category(Enum):
@@ -46,35 +46,16 @@ class AccountSummary:
 def parse_transaction(raw: dict) -> Transaction:
     amount = raw["amount"]
     merchant = raw["merchant"]
-    category = parse_category(raw["category"])
-    if category is None:
-        raise ValueError(f"The category {category} is not valid")
+    category = Category(raw["category"])
     transaction_time = raw["date"]
-    split_time = transaction_time.split("-")
-    year = int(split_time[0])
-    month = int(split_time[1])
-    day = int(split_time[2])
-    try:
-        date_time = date(year, month, day)
-    except ValueError as e:
-        raise ValueError(f"Invalid date: {year}-{month}-{day}") from e
+    date_time = date.fromisoformat(transaction_time)
     return Transaction(
         transaction_date=date_time, merchant=merchant, amount=amount, category=category
     )
 
 
-def parse_category(value: str) -> Category | None:
-    try:
-        return Category(value)
-    except ValueError:
-        return None
-
-
 def parse_transactions(txs: list[dict]) -> list[Transaction]:
-    transactions = []
-    for t in txs:
-        transactions.append(parse_transaction(t))
-    return transactions
+    return [parse_transaction(t) for t in txs]
 
 
 def total_spent(txs: list[Transaction], *, category: Category | None = None) -> int:
@@ -96,8 +77,7 @@ def total_by_category(txs: list[Transaction]) -> dict[Category, int]:
 def biggest_transaction(txs: list[Transaction]) -> Transaction | None:
     if not txs:
         return None
-    else:
-        return max(txs, key=lambda t: t.amount)
+    return max(txs, key=lambda t: t.amount)
 
 
 def summarize(account: Account) -> AccountSummary:
@@ -105,7 +85,9 @@ def summarize(account: Account) -> AccountSummary:
     total = total_spent(account.transactions)
     by_category = total_by_category(account.transactions)
     biggest = biggest_transaction(account.transactions)
-    return AccountSummary(count, total, by_category, biggest)
+    return AccountSummary(
+        count=count, total=total, by_category=by_category, biggest=biggest
+    )
 
 
 def main() -> None:

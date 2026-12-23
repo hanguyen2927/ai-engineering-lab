@@ -1,3 +1,4 @@
+import itertools
 from decimal import ROUND_HALF_UP, Decimal
 
 
@@ -81,7 +82,7 @@ def is_valid_pin(pin: str) -> bool:
 def is_sequential(s: str) -> bool:
     if len(s) < 2:
         return False
-    diffs = {ord(b) - ord(a) for a, b in zip(s, s[1:])}
+    diffs = {ord(b) - ord(a) for a, b in itertools.pairwise(s)}
     return diffs == {1} or diffs == {-1}
 
 
