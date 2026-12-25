@@ -30,7 +30,7 @@ def main() -> None:
     print(len(repo.find_by_category(Category.FOOD)))
 
     # service.total_spent()
-    print(service.total_spent(category=None))
+    print(service.total_spent())
 
     # service.total_spent(category=Category.FOOD)
     print(service.total_spent(category=Category.FOOD))
@@ -62,11 +62,8 @@ def main() -> None:
         print(e)
     print(len(repo.list_all()))
 
-    try:
-        with repo.atomic():
-            repo.add(t11)
-    except DuplicateTransactionError as e:
-        print(e)
+    with repo.atomic():
+        repo.add(t11)
     print(len(repo.list_all()))
 
 

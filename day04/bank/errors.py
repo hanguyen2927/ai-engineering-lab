@@ -4,11 +4,11 @@ class BankError(Exception):
 
 class TransactionNotFoundError(BankError):
     def __init__(self, tx_id: str) -> None:
-        super().__init__(f"transaction with id ending {tx_id[-4:]} not found")
-        self.txId = tx_id
+        super().__init__(f"transaction with id {tx_id!r} not found")
+        self.tx_id = tx_id
 
 
 class DuplicateTransactionError(BankError):
     def __init__(self, tx_id: str) -> None:
-        super().__init__(f"transaction with id ending {tx_id[-4:]} is duplicate")
-        self.txId = tx_id
+        super().__init__(f"transaction with id {tx_id!r} is duplicate")
+        self.tx_id = tx_id

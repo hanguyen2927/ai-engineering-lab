@@ -43,14 +43,13 @@ class AccountSummary:
 
 
 def parse_transaction(raw: dict) -> Transaction:
-    id = raw["id"]
     amount = raw["amount"]
     merchant = raw["merchant"]
     category = Category(raw["category"])
     transaction_time = raw["date"]
     date_time = date.fromisoformat(transaction_time)
     return Transaction(
-        id=id,
+        id=raw["id"],
         transaction_date=date_time,
         merchant=merchant,
         amount=amount,
@@ -71,7 +70,7 @@ def total_spent(txs: list[Transaction], *, category: Category | None = None) -> 
 
 
 def total_by_category(txs: list[Transaction]) -> dict[Category, int]:
-    totals = {}
+    totals: dict[Category, int] = {}
     for t in txs:
         category = t.category
         totals[category] = totals.get(category, 0) + t.amount
