@@ -1,0 +1,93 @@
+from dataclasses import dataclass, field
+from datetime import date
+from enum import Enum
+
+
+class Category(Enum):
+    FOOD = "food"
+    TRANSPORT = "transport"
+    HOUSING = "housing"
+    GROCERIES = "groceries"
+    SHOPPING = "shopping"
+    ENTERTAINMENT = "entertainment"
+
+
+@dataclass(frozen=True)
+class Transaction:
+    id: str
+    transaction_date: date
+    merchant: str
+    amount: int
+    category: Category
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.amount, int):
+            raise TypeError(f"amount must be int, got {self.amount!r}")
+        if self.amount <= 0:
+            raise ValueError(f"amount must be greater than 0, got {self.amount}")
+
+
+@dataclass
+class Account:
+    owner: str
+    number: str = field(repr=False)
+    transactions: list[Transaction] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class AccountSummary:
+    count: int
+    total: int
+    by_category: dict[Category, int]
+    biggest: Transaction | None
+
+
+def parse_transaction(raw: dict) -> Transaction:
+    amount = raw["amount"]
+    merchant = raw["merchant"]
+    category = Category(raw["category"])
+    transaction_time = raw["date"]
+    date_time = date.fromisoformat(transaction_time)
+    return Transaction(
+        id=raw["id"],
+        transaction_date=date_time,
+        merchant=merchant,
+        amount=amount,
+        category=category,
+    )
+
+
+def parse_transactions(txs: list[dict]) -> list[Transaction]:
+    return [parse_transaction(t) for t in txs]
+
+
+def total_spent(txs: list[Transaction], *, category: Category | None = None) -> int:
+    amount = 0
+    for t in txs:
+        if category is None or (t.category == category):
+            amount += t.amount
+    return amount
+
+
+def total_by_category(txs: list[Transaction]) -> dict[Category, int]:
+    totals: dict[Category, int] = {}
+    for t in txs:
+        category = t.category
+        totals[category] = totals.get(category, 0) + t.amount
+    return totals
+
+
+def biggest_transaction(txs: list[Transaction]) -> Transaction | None:
+    if not txs:
+        return None
+    return max(txs, key=lambda t: t.amount)
+
+
+def summarize(account: Account) -> AccountSummary:
+    count = len(account.transactions)
+    total = total_spent(account.transactions)
+    by_category = total_by_category(account.transactions)
+    biggest = biggest_transaction(account.transactions)
+    return AccountSummary(
+        count=count, total=total, by_category=by_category, biggest=biggest
+    )
