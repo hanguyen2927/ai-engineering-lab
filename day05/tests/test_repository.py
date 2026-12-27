@@ -22,8 +22,8 @@ def test_get_unknown_id(repo: InMemoryTransactionRepository) -> None:
 
 
 def test_add_duplicate(repo: InMemoryTransactionRepository) -> None:
+    tx1 = repo.get("t01")
     with pytest.raises(DuplicateTransactionError, match="t01"):
-        tx1 = repo.get("t01")
         repo.add(tx1)
 
 
@@ -37,8 +37,8 @@ def test_atomic_rolls_back(repo: InMemoryTransactionRepository) -> None:
             "amount": 60_000,
         }
     )
+    tx1 = repo.get("t01")
     with pytest.raises(DuplicateTransactionError, match="t01"), repo.atomic():
-        tx1 = repo.get("t01")
         repo.add(t11)
         repo.add(tx1)
     assert len(repo.list_all()) == 10

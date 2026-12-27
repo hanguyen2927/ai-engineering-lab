@@ -55,7 +55,7 @@ def load_csv(path: Path) -> list[Transaction]:
                 amount = int(row["amount"])
                 tx = parse_transaction({**row, "amount": amount})
                 transactions.append(tx)
-            except ValueError as e:
+            except (ValueError, TypeError) as e:
                 logger.warning("Skipped line %d: %s", reader.line_num, e)
         logger.info("Loaded %d transactions from %s", len(transactions), path)
         return transactions

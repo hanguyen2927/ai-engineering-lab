@@ -29,7 +29,7 @@ def test_total_spent_empty() -> None:
 
 
 def test_biggest_transaction_empty() -> None:
-    assert biggest_transaction([]) == None
+    assert biggest_transaction([]) is None
 
 
 @pytest.mark.parametrize(

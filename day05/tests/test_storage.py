@@ -25,8 +25,11 @@ def test_load_csv_skips_bad_rows(tmp_path: Path) -> None:
         "id,date,merchant,category,amount\n"
         "t01,2026-11-28,Highlands,food,55000\n"
         "t02,2026-11-30,Grab,transport,abc\n"
-        "t03,2026-12-01,Landlord,fod,6500000\n",
+        "t03,2026-12-01,Landlord,fod,6500000\n"
+        "t04,2026-12-03,WinMart,groceries,320000\n"
+        "t05,2026-12-05,Highlands,food\n",
         encoding="utf-8",
     )
     bad_transactions = load_csv(bad_path)
     assert bad_transactions[0].id == "t01"
+    assert [tx.id for tx in bad_transactions] == ["t01", "t04"]
